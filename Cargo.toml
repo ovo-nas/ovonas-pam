@@ -1,0 +1,26 @@
+[package]
+name = "ovonas-pam"
+description = "ovoNAS 的 PAM 密码校验实现：用 PAM service 校验 sudo 密码（仅供 Root Helper 使用）"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "AGPL-3.0-or-later"
+authors = ["ovoNAS contributors"]
+repository = "https://github.com/ovo-nas/ovonas-pam"
+
+[dependencies]
+ovonas-common = { path = "../ovonas-common" }
+ovonas-rpc = { path = "../ovonas-rpc" }
+pam = "0.8"
+thiserror = "2"
+tracing = "0.1"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+todo = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
