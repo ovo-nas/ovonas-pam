@@ -122,7 +122,10 @@ mod tests {
         let verifier = PamVerifier::new("login");
         let result = verifier.verify(&user, &SecretString::new("ovonas-not-the-password"));
         assert!(
-            matches!(result, Err(VerifyError::Rejected) | Err(VerifyError::Locked)),
+            matches!(
+                result,
+                Err(VerifyError::Rejected) | Err(VerifyError::Locked)
+            ),
             "错误密码必须被拒绝，实际 {result:?}"
         );
     }
