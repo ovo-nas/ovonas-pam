@@ -1,41 +1,29 @@
 # ovonas-pam
 
-ovoNAS 的 PAM 密码校验实现（ADR-0002）。属于 [ovoNAS](https://github.com/ovo-nas/ovonas) 多仓库布局。
+ovoNAS 的 PAM 密码校验实现（ADR-0002）。Root Helper 用它验证宿主机管理员/sudo 密码；只做“用户名 + 密码 → 是否通过”，不打开会话、不写文件、不记录密码。
 
-Root Helper 用它校验 sudo 密码；校验通过后由 Helper 在进程内签发一次性授权票据。
-本仓库只做"用户名 + 密码 → 是否通过"，不打开会话、不写文件、不记录密码。
+## 要求
 
-## 依赖
+- 系统 `libpam` 开发库（Debian/Ubuntu：`libpam0g-dev`；Arch：`pam`）。
+- 生产环境必须安装专用 `/etc/pam.d/ovonas`（由超项目 `deploy/install.sh` 安装），不复用 `sudo` 配置。
+- 未启用 `pam` feature 的构建 fail-closed：所有二次认证都会被拒绝。
 
-- 系统 `libpam`（Debian/Ubuntu：`libpam0g-dev`；Arch：`pam`）；
-- 生产环境必须在 `/etc/pam.d/ovonas` 提供专用 service（由超项目 `deploy/pam.d/ovonas` 安装），
-  不复用 `sudo` 的 PAM 配置。
+## 行为
+
+- PAM 非成功返回映射为 `Rejected` / `Locked`，对外不区分“用户不存在”与“密码错误”。
+- service 配置错误等映射为 `Internal`，不会被当作认证成功。
+- 密码仅在调用栈与 `SecretString` 中存在，用后零化。
+- Helper 侧另有独立失败限流，避免 Core 被利用做密码猜测代理。
 
 ## 构建
-
-内部依赖以并列目录的 `path` 形式声明：
-
-```text
-work/
-├── ovonas-pam/
-├── ovonas-rpc/
-└── ovonas-common/
-```
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test --all-targets
-# 真实 PAM 冒烟测试（只验证错误密码被拒绝，不需要真实密码）：
-cargo test -- --ignored
+cargo test -- --ignored     # 真实 PAM 冒烟测试（只验证错误密码被拒绝）
 ```
 
-## 安全说明
+## 版本与许可
 
-- 任何 PAM 非成功返回都映射为 `Rejected` / `Locked`，对外不区分"用户不存在"与"密码错误"；
-- `service` 不存在等部署错误映射为 `Internal`，不会被当成认证成功；
-- 密码仅在本调用栈与 `SecretString` 中存在，调用结束即零化。
-
-## 许可
-
-AGPL-3.0-or-later，见 [LICENSE](LICENSE)。
+当前 `0.1.0`（Demo 基线）。AGPL-3.0-or-later，见 [LICENSE](LICENSE)。
